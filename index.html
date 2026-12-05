@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a0e">
+  <title>Service usage · Pulse</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="dashboard">
+    <header class="masthead">
+      <a class="brand" href="/" aria-label="Pulse overview"><span class="brand-mark" aria-hidden="true">⌁</span><span>pulse<span class="brand-period">.</span></span></a>
+      <div class="live-label"><span class="live-dot"></span> SYSTEMS OPERATIONAL</div>
+      <div class="report-date" id="report-date">USAGE OVERVIEW</div>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <div class="eyebrow"><span class="eyebrow-line"></span> PLATFORM INTELLIGENCE <span class="eyebrow-separator">/</span> 30 DAY VIEW</div>
+      <div class="intro-layout">
+        <div><h1 id="page-title">Know what your<br><span>services are up to.</span></h1><p class="intro-copy">A clearer view of traffic, reliability, and cost across the services that keep everything moving.</p></div>
+        <div class="data-window"><span class="data-window-icon">◷</span><span>REPORTING WINDOW <strong id="window-label">LOADING</strong></span><span class="data-window-rule"></span></div>
+      </div>
+    </section>
+
+    <section class="filter-bar" aria-label="Filter usage data">
+      <label class="filter-field service-field"><span class="filter-label">SERVICE</span><select id="service-filter"><option value="">All services</option></select></label>
+      <span class="filter-divider" aria-hidden="true"></span>
+      <label class="filter-field"><span class="filter-label">FROM</span><input id="from-filter" type="date"></label>
+      <span class="filter-range" aria-hidden="true">—</span>
+      <label class="filter-field"><span class="filter-label">TO</span><input id="to-filter" type="date"></label>
+      <button class="clear-filters" id="clear-filters" type="button">Reset filters <span aria-hidden="true">↗</span></button>
+    </section>
+
+    <section aria-label="Usage summary">
+      <div class="section-heading"><h2>At a glance</h2><span>YOUR FILTERED WINDOW</span></div>
+      <div class="metrics">
+        <article class="metric-card metric-requests"><div class="metric-top"><span>TOTAL REQUESTS</span><span class="metric-icon" aria-hidden="true">↗</span></div><div class="metric-number" id="requests-value">—</div><div class="metric-note"><span class="metric-marker"></span>Across your selected services</div></article>
+        <article class="metric-card"><div class="metric-top"><span>ERROR RATE</span><span class="metric-icon error-icon" aria-hidden="true">⌁</span></div><div class="metric-number" id="errors-value">—</div><div class="metric-note"><span class="metric-marker marker-blue"></span><span id="error-count">—</span> unsuccessful requests</div></article>
+        <article class="metric-card"><div class="metric-top"><span>AVG. P95 LATENCY</span><span class="metric-icon latency-icon" aria-hidden="true">◷</span></div><div class="metric-number" id="latency-value">—</div><div class="metric-note"><span class="metric-marker marker-violet"></span>Mean of reported service days</div></article>
+        <article class="metric-card"><div class="metric-top"><span>TOTAL COST</span><span class="metric-icon cost-icon" aria-hidden="true">$</span></div><div class="metric-number" id="cost-value">—</div><div class="metric-note"><span class="metric-marker marker-gold"></span>Across your selected services</div></article>
+      </div>
+    </section>
+
+    <section class="trend-card" aria-labelledby="trend-title">
+      <div class="trend-header"><div><div class="trend-eyebrow">TRAFFIC OVER TIME</div><h2 id="trend-title">Request volume</h2></div><div class="trend-legend"><span class="legend-dot"></span><span>TOTAL REQUESTS / DAY</span></div></div>
+      <div class="chart" id="chart" role="img" aria-label="Daily request volume trend"><div class="chart-loading" id="chart-message">Loading usage data…</div></div>
+    </section>
+
+    <footer class="footer"><span><span class="footer-mark">⌁</span> pulse<span class="brand-period">.</span> <span class="footer-separator">/</span> service intelligence, made simple.</span><span id="footer-count">DAILY AGGREGATES</span></footer>
+    <p class="error-message" id="error-message" role="alert" hidden></p>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>
