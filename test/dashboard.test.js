@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildDashboard, cleanRows, detectLatencyRegression, summarize } = require('../server');
+const { buildDashboard, cleanRows, detectLatencyRegression, server, summarize } = require('../server');
 
 test('null latency, reversed dates, and missing service-day rows stay honest', () => {
   const rows = [
@@ -51,4 +51,26 @@ test('search filters by service or region and reports a material recent latency 
 
 test('does not make a latency comparison for a window shorter than fourteen dates', () => {
   assert.equal(detectLatencyRegression([{ date: '2026-10-01', service: 'api', p95_ms: 100 }]), null);
+});
+
+test('API allows only configured frontend origins and answers preflight requests', async () => {
+  const previousOrigins = process.env.FRONTEND_ORIGINS;
+  process.env.FRONTEND_ORIGINS = 'https://dashboard.example';
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const address = server.address();
+  const apiUrl = `http://127.0.0.1:${address.port}/api/usage`;
+
+  try {
+    const allowed = await fetch(apiUrl, { headers: { origin: 'https://dashboard.example' } });
+    const denied = await fetch(apiUrl, { headers: { origin: 'https://untrusted.example' } });
+    const preflight = await fetch(apiUrl, { method: 'OPTIONS', headers: { origin: 'https://dashboard.example' } });
+
+    assert.equal(allowed.headers.get('access-control-allow-origin'), 'https://dashboard.example');
+    assert.equal(denied.headers.get('access-control-allow-origin'), null);
+    assert.equal(preflight.status, 204);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+    if (previousOrigins === undefined) delete process.env.FRONTEND_ORIGINS;
+    else process.env.FRONTEND_ORIGINS = previousOrigins;
+  }
 });

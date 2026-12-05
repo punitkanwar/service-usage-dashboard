@@ -62,7 +62,8 @@ async function refresh() {
   activeRequest = request;
   chart.setAttribute('aria-busy', 'true');
   try {
-    const response = await fetch(`/api/usage?${query}`, { signal: request.signal });
+    const apiBase = window.USAGE_API_BASE_URL || '';
+    const response = await fetch(`${apiBase}/api/usage?${query}`, { signal: request.signal });
     if (!response.ok) throw new Error(`Usage API responded with ${response.status}`);
     displayData(await response.json());
   } catch (error) {

@@ -82,9 +82,22 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+function applyCors(req, res) {
+  const origin = req.headers.origin;
+  const allowedOrigins = (process.env.FRONTEND_ORIGINS || '').split(',').map((value) => value.trim()).filter(Boolean);
+  res.setHeader('Vary', 'Origin');
+  if (origin && allowedOrigins.includes(origin)) res.setHeader('Access-Control-Allow-Origin', origin);
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   if (url.pathname === '/api/usage') {
+    applyCors(req, res);
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, { 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-max-age': '86400' });
+      return res.end();
+    }
+    if (req.method !== 'GET') return sendJson(res, 405, { error: 'Method not allowed' });
     try { return sendJson(res, 200, buildDashboard(readRows(), Object.fromEntries(url.searchParams))); }
     catch (error) { return sendJson(res, 500, { error: 'Could not read usage data', detail: error.message }); }
   }

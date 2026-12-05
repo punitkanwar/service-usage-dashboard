@@ -5,6 +5,7 @@
   "description": "Minimal API and dashboard for service usage data",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:frontend": "node build-frontend.js"
   }
 }

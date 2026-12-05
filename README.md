@@ -16,6 +16,16 @@ The dashboard includes request volume, error rate, mean reported p95 latency, an
 
 The JSON endpoint is available at `/api/usage` and accepts `service`, `from`, `to`, and `search` query parameters.
 
+## Deploy separately
+
+The repo includes a Render Blueprint for the API and a Vercel static build for the page:
+
+1. In Render, create a new Blueprint from this repository. It deploys the API as `service-usage-api`; copy the actual service URL Render assigns.
+2. In Vercel, import the same repository with the included `vercel.json` settings. Set the build environment variable `USAGE_API_URL` to the Render service URL (no trailing slash), then deploy.
+3. In the Render service settings, set `FRONTEND_ORIGINS` to the exact Vercel site origin (for example, `https://your-project.vercel.app`) and redeploy/restart the API.
+
+The Vercel build copies only the frontend files into `dist` and embeds the API URL. For local development, the default API URL stays same-origin; `npm start` continues to run the full app. No platform credentials or secrets are needed in the repository.
+
 ## Data choices
 
 - `p95_ms: null` is excluded from the mean latency; the dashboard shows an em dash if there are no numeric latency observations.
