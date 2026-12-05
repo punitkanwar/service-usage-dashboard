@@ -26,6 +26,8 @@
     <section class="filter-bar" aria-label="Filter usage data">
       <label class="filter-field service-field"><span class="filter-label">SERVICE</span><select id="service-filter"><option value="">All services</option></select></label>
       <span class="filter-divider" aria-hidden="true"></span>
+      <label class="filter-field search-field"><span class="filter-label">SEARCH</span><input id="search-filter" type="search" placeholder="Service or region" autocomplete="off"></label>
+      <span class="filter-divider search-divider" aria-hidden="true"></span>
       <label class="filter-field"><span class="filter-label">FROM</span><input id="from-filter" type="date"></label>
       <span class="filter-range" aria-hidden="true">—</span>
       <label class="filter-field"><span class="filter-label">TO</span><input id="to-filter" type="date"></label>
@@ -41,6 +43,11 @@
         <article class="metric-card"><div class="metric-top"><span>TOTAL COST</span><span class="metric-icon cost-icon" aria-hidden="true">$</span></div><div class="metric-number" id="cost-value">—</div><div class="metric-note"><span class="metric-marker marker-gold"></span>Across your selected services</div></article>
       </div>
     </section>
+
+    <aside class="insight-card" id="insight-card" aria-live="polite" hidden>
+      <span class="insight-icon" aria-hidden="true">↗</span>
+      <div><div class="insight-title">Worth a look</div><p id="insight-copy"></p></div>
+    </aside>
 
     <section class="trend-card" aria-labelledby="trend-title">
       <div class="trend-header"><div><div class="trend-eyebrow">TRAFFIC OVER TIME</div><h2 id="trend-title">Request volume</h2></div><div class="trend-legend"><span class="legend-dot"></span><span>TOTAL REQUESTS / DAY</span></div></div>

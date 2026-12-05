@@ -1,9 +1,12 @@
 const serviceFilter = document.querySelector('#service-filter');
 const fromFilter = document.querySelector('#from-filter');
 const toFilter = document.querySelector('#to-filter');
+const searchFilter = document.querySelector('#search-filter');
 const chart = document.querySelector('#chart');
 const errorMessage = document.querySelector('#error-message');
 const numberFormat = new Intl.NumberFormat('en-US');
+let activeRequest;
+let searchTimer;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
@@ -27,7 +30,7 @@ function chartMarkup(trend) {
 }
 
 function displayData(data) {
-  const { summary, trend, services } = data;
+  const { summary, trend, services, insight } = data;
   const selectedService = serviceFilter.value;
   serviceFilter.innerHTML = '<option value="">All services</option>' + services.map((service) => `<option value="${escapeHtml(service)}">${escapeHtml(service)}</option>`).join('');
   serviceFilter.value = selectedService;
@@ -40,6 +43,11 @@ function displayData(data) {
   document.querySelector('#report-date').textContent = trend.dates.length ? `UPDATED ${trend.dates.at(-1)}` : 'USAGE OVERVIEW';
   document.querySelector('#footer-count').textContent = `${trend.dates.length} ${trend.dates.length === 1 ? 'DAY' : 'DAYS'} IN VIEW`;
   chart.innerHTML = chartMarkup(trend);
+  const insightCard = document.querySelector('#insight-card');
+  insightCard.hidden = !insight;
+  if (insight) {
+    document.querySelector('#insight-copy').textContent = `${insight.service} p95 latency is up ${insight.changePercent}%: ${numberFormat.format(insight.baselineMs)} ms in the prior 7 days to ${numberFormat.format(insight.recentMs)} ms in the latest 7.`;
+  }
 }
 
 async function refresh() {
@@ -47,22 +55,31 @@ async function refresh() {
   if (serviceFilter.value) query.set('service', serviceFilter.value);
   if (fromFilter.value) query.set('from', fromFilter.value);
   if (toFilter.value) query.set('to', toFilter.value);
+  if (searchFilter.value.trim()) query.set('search', searchFilter.value.trim());
   errorMessage.hidden = true;
+  if (activeRequest) activeRequest.abort();
+  const request = new AbortController();
+  activeRequest = request;
   chart.setAttribute('aria-busy', 'true');
   try {
-    const response = await fetch(`/api/usage?${query}`);
+    const response = await fetch(`/api/usage?${query}`, { signal: request.signal });
     if (!response.ok) throw new Error(`Usage API responded with ${response.status}`);
     displayData(await response.json());
   } catch (error) {
+    if (error.name === 'AbortError') return;
     errorMessage.textContent = `Could not load the usage dashboard. ${error.message}`;
     errorMessage.hidden = false;
   } finally {
-    chart.removeAttribute('aria-busy');
+    if (activeRequest === request) chart.removeAttribute('aria-busy');
   }
 }
 
 serviceFilter.addEventListener('change', refresh);
 fromFilter.addEventListener('change', refresh);
 toFilter.addEventListener('change', refresh);
-document.querySelector('#clear-filters').addEventListener('click', () => { serviceFilter.value = ''; fromFilter.value = ''; toFilter.value = ''; refresh(); });
+searchFilter.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(refresh, 180);
+});
+document.querySelector('#clear-filters').addEventListener('click', () => { serviceFilter.value = ''; fromFilter.value = ''; toFilter.value = ''; searchFilter.value = ''; refresh(); });
 refresh();
